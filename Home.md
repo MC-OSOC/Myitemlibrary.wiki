@@ -38,12 +38,4 @@ To integrate Myitemlibrary with your webshop:
 - [Command Reference](link-to-command-reference)
 - [Frequently Asked Questions](link-to-faq)
 
-## Support
-
-If you encounter any issues or have questions about Myitemlibrary, please:
-
-1. Check the [Frequently Asked Questions](link-to-faq) section
-2. Visit our [support forum](link-to-support-forum)
-3. Open an issue on our [GitHub repository](link-to-github-repo)
-
 Thank you for choosing Myitemlibrary! We hope it enhances your server's item management capabilities and provides a great experience for both administrators and players.
