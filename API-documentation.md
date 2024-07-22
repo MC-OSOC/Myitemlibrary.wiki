@@ -175,4 +175,4 @@ Common error codes:
 
 The API implements rate limiting to prevent abuse. By default, it allows 100 requests per minute per IP address. If you exceed this limit, you'll receive a 429 error.
 
-For the most up-to-date information on rate limits, please refer to the [Configuration Guide](link-to-configuration-guide).
+For the most up-to-date information on rate limits, please refer to the [Configuration Guide](Configuration-guide).
