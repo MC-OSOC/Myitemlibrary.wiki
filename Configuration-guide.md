@@ -50,16 +50,16 @@ c-api:
   c-api-port: 1558
   c-api-key: "your_secret_api_key"
   
-  cors:
-    allow-origin: "*"
-    allow-methods: "GET,POST,PUT,DELETE,OPTIONS"
-    allow-headers: "*"
-    allow-credentials: true
-    max-age: 1800
+cors:
+  allow-origin: "*"
+  allow-methods: "GET,POST,PUT,DELETE,OPTIONS"
+  allow-headers: "*"
+  allow-credentials: true
+  max-age: 1800
   
-  security:
-    content-type-options: "nosniff"
-    strict-transport-security: "max-age=31536000; includeSubDomains"
+security:
+  content-type-options: "nosniff"
+  strict-transport-security: "max-age=31536000; includeSubDomains"
 ```
 
 - Set `c-api-enable` to `true` to activate the API.
