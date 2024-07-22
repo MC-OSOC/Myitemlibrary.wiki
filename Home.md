@@ -33,9 +33,8 @@ To integrate Myitemlibrary with your webshop:
 
 ## Further Documentation
 
-- [Configuration Guide](link-to-configuration-guide)
-- [API Documentation](link-to-api-documentation)
-- [Command Reference](link-to-command-reference)
-- [Frequently Asked Questions](link-to-faq)
+- [Configuration Guide](Configuration-guide)
+- [API Documentation](API-documentation)
+- [Command Reference](Command-reference)
 
 Thank you for choosing Myitemlibrary! We hope it enhances your server's item management capabilities and provides a great experience for both administrators and players.
