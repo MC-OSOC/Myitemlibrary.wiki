@@ -59,7 +59,6 @@ Retrieves all items for a specific player.
     "command": "give <player> diamond_sword 1",
     "used": 0
   },
-  ...
 ]
 ```
 
