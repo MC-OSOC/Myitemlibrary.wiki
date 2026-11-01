@@ -1,40 +1,44 @@
-# Welcome to the Myitemlibrary Wiki!
+# Welcome to the MyItemLibrary Wiki!
 
 ## Overview
 
-Myitemlibrary is a powerful and versatile Minecraft plugin designed to enhance item management and distribution on your server. Whether you're running a survival server, a minigame network, or anything in between, Myitemlibrary provides the tools you need to create, manage, and distribute items to your players efficiently.
+MyItemLibrary is a Minecraft server plugin that gives every player a personal **item library**: a GUI with rewards that run a console command when claimed. Items are added through the built-in REST API (for example from a webshop) and stored in MySQL or a local SQLite database.
+
+**Latest version: 1.3** · Supports **Paper** and **Spigot** · Minecraft **1.20.5 – 26.3**
+
+## Requirements
+
+| Server | Minecraft | Java |
+|---|---|---|
+| Paper (and forks like Purpur) | 1.20.5 – 26.3 | 21 (1.20.5–1.21.x), 25 (26.x) |
+| Spigot | 1.20.5 – 26.3 | 21 (1.20.5–1.21.x), 25 (26.x) |
+
+The same jar works on Paper and Spigot. Folia is not supported.
 
 ## Key Features
 
-- **Intuitive GUI**: Easily manage and distribute items through a user-friendly graphical interface.
-- **Database Support**: Store item data securely using either MySQL or local SQLite database.
-- **Multi-language Support**: Customize the plugin's language to suit your server's needs.
-- **API Integration**: Seamlessly integrate with other plugins or external systems using the built-in REST API.
-- **Webshop Compatibility**: Use Myitemlibrary in conjunction with webshop systems for a complete server economy solution.
+- **GUI library per player**: claim rewards, search, page through items, switch language
+- **Database support**: MySQL or local SQLite
+- **Multi-language**: English and Thai included, add your own
+- **REST API**: add, list and delete items from external systems (webshops, Discord bots, ...)
+- **Secure by default**: API key required (auto-generated), localhost-only by default, rate limiting and request size limits, rewards can only be claimed once by their owner
 
 ## Getting Started
 
-1. **Installation**: Download the Myitemlibrary plugin and place it in your server's `plugins` folder.
-2. **Configuration**: Customize the `config.yml` file to set up your database connection and other preferences.
-3. **In-game Usage**: Use the `/my-library` command to open the item management GUI.
+1. Download `my-item-library-<version>.jar` from the [Releases](https://github.com/MC-OSOC/Myitemlibrary/releases) page.
+2. Put it in your server's `plugins` folder and start the server.
+3. Edit `plugins/MyItemLibrary/config.yml` (see the [Configuration Guide](Configuration-guide)).
+4. Players open their library with `/my-library`.
 
 ## Webshop Integration
 
-Myitemlibrary is designed to work seamlessly with webshop systems, allowing you to:
-
-- Manage in-game items that can be purchased through your webshop
-- Automatically distribute purchased items to players
-
-To integrate Myitemlibrary with your webshop:
-
-1. Enable the API in the plugin's configuration
-2. Use the provided API endpoints to manage items and trigger item distribution
-3. Customize your webshop to communicate with Myitemlibrary's API
+1. Enable the API in `config.yml` (`c-api.c-api-enable: true`) and start the server. A strong API key is generated automatically and saved in `config.yml`.
+2. From your webshop, call `POST /add-item` when a player buys something (see [API Documentation](API-documentation)).
+3. The player opens `/my-library` and clicks the item; the plugin runs the command (e.g. `give <player> diamond 5`) from the console.
 
 ## Further Documentation
 
 - [Configuration Guide](Configuration-guide)
 - [API Documentation](API-documentation)
 - [Command Reference](Command-reference)
-
-Thank you for choosing Myitemlibrary! We hope it enhances your server's item management capabilities and provides a great experience for both administrators and players.
+- [Upgrading to 1.3](Upgrading)

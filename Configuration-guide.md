@@ -1,6 +1,6 @@
 # MyItemLibrary Configuration Guide
 
-This guide will walk you through the process of configuring the MyItemLibrary plugin for your Minecraft server. The main configuration file is `config.yml`, located in the plugin's folder.
+The main configuration file is `plugins/MyItemLibrary/config.yml`. It is created on the first start. Existing files are never overwritten by updates, so compare with the defaults below after upgrading.
 
 ## Table of Contents
 1. [Database Configuration](#database-configuration)
@@ -10,32 +10,34 @@ This guide will walk you through the process of configuring the MyItemLibrary pl
 
 ## Database Configuration
 
-MyItemLibrary supports both MySQL and local SQLite databases. Choose the option that best fits your server's needs.
-
 ```yaml
-c-database-mode: Local  # Options: "Local" or "MySQL"
+c-database-mode: Local  # "Local" (SQLite) or "MySQL"
 
 # MySQL Settings (MySQL Mode Only)
 c-database:
-  host: "0.0.0.0"
+  host: "localhost"
   port: 3306
   username: ""
   password: ""
   database: ""
+  # Encrypt the MySQL connection (recommended when the database is on another machine)
+  use-ssl: false
 ```
 
-- For local SQLite, set `c-database-mode` to "Local". The plugin will create a database file in its folder.
-- For MySQL, set `c-database-mode` to "MySQL" and fill in the connection details in the `c-database` section.
+- **Local**: an SQLite file `database.db` is created in the plugin folder. Nothing else to configure.
+- **MySQL**: fill in `c-database`. The table `co_list_item` is created automatically.
+- `use-ssl`: set to `true` when the database is not on the same machine. Your MySQL server must have SSL enabled.
+- If the connection drops (for example MySQL `wait_timeout`), the plugin reconnects automatically.
 
 ## API Configuration
-
-Configure the built-in REST API for integration with external systems or webshops.
 
 ```yaml
 c-api:
   c-api-enable: false
-  c-api-host: 0.0.0.0
+  # 127.0.0.1 = only this machine can call the API. Use 0.0.0.0 only behind a firewall.
+  c-api-host: 127.0.0.1
   c-api-port: 1558
+  # Leave empty to auto-generate a strong key when the API starts.
   c-api-key: ""
 
 # DoS Protection Settings
@@ -46,31 +48,37 @@ c-api-dos-protection:
   max-request-size-bytes: 1048576  # 1 MB
 ```
 
-- Set `c-api-enable` to `true` to activate the API.
-- Change `c-api-key` to a secure, unique string to authenticate API requests.
-- The `c-api-dos-protection` section configures protection against potential Denial of Service attacks:
-  - `enabled`: Set to `true` to enable DoS protection.
-  - `max-requests-per-minute`: Maximum number of requests allowed per minute from a single IP.
-  - `request-time-window-ms`: The time window in milliseconds for rate limiting.
-  - `max-request-size-bytes`: Maximum allowed size of a single request in bytes.
+- `c-api-enable`: set to `true` to start the API. You can also toggle it in-game from the settings menu.
+- `c-api-host`:
+  - `127.0.0.1` (default): only programs on the same machine can connect. Use this when your webshop runs on the same server, or put a reverse proxy (nginx, Caddy) with HTTPS in front.
+  - `0.0.0.0`: listens on all network interfaces. **Only use this behind a firewall** that allows just your webshop's IP. The plugin prints a warning at startup.
+- `c-api-key`: must be at least 16 characters. If it is empty or shorter, the plugin generates a random 43-character key and saves it here when the API starts. You can also generate a new key in-game (settings menu → REST API → press **Q**).
+- `c-api-dos-protection`:
+  - `enabled`: per-IP rate limiting.
+  - `max-requests-per-minute` / `request-time-window-ms`: how many requests one IP may send per time window.
+  - `max-request-size-bytes`: maximum request body size. This limit is always enforced, also for chunked requests.
+
+> The API uses plain HTTP. If it must be reachable over the internet, put it behind a reverse proxy with HTTPS so the API key is not sent in clear text.
 
 ## Language Settings
-
-MyItemLibrary supports multiple languages. Set your preferred default language.
 
 ```yaml
 default-language: en_US
 ```
 
-To add a custom language:
-1. Create a new YAML file in the `plugins/MyItemLibrary/lang/` folder (e.g., `fr_FR.yml`).
-2. Copy the contents of `en_US.yml` and translate the messages.
-3. Set `default-language` to your new language code.
+Included languages: `en_US`, `th_TH`. Players can switch language in the GUI (book icon).
+
+To add a language:
+1. Copy `plugins/MyItemLibrary/lang/en_US.yml` to a new file, e.g. `fr_FR.yml`.
+2. Translate the messages and set `language.lang` to the language name (e.g. `"Français"`).
+3. Run `/my-library-reload`. Optionally set `default-language: fr_FR`.
+
+Color codes use `&` (e.g. `&a`). Keep `%s` / `%d` placeholders in the translated text.
 
 ## Saving Changes
 
-After modifying the `config.yml` file:
+After editing `config.yml`:
 1. Save the file.
-2. Restart your server or use the `/my-library-reload` command in-game (requires OP permissions).
+2. Run `/my-library-reload` (permission `my_item_library.admin.reload`), or use **Apply and reload** in the in-game settings menu. This reloads only MyItemLibrary (config, languages, database, API), not the whole server.
 
-Remember to back up your configuration file before making significant changes. If you encounter any issues, refer to the default `config.yml` file or seek support on the plugin's official forums or support channels.
+Back up your configuration before major changes.

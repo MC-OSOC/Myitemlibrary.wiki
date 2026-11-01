@@ -1,11 +1,12 @@
-# Myitemlibrary API Documentation
+# MyItemLibrary API Documentation
 
-This document provides comprehensive information about the Myitemlibrary REST API. The API allows external applications to interact with the Myitemlibrary plugin, enabling functionalities such as item management, player inventory manipulation, and integration with webshops.
+The REST API lets external applications (webshops, bots, panels) add, list and delete library items.
 
 ## Table of Contents
 1. [Authentication](#authentication)
 2. [Base URL](#base-url)
-3. [Endpoints](#endpoints)
+3. [Responses](#responses)
+4. [Endpoints](#endpoints)
    - [Get Player Items](#get-player-items)
    - [Add Item](#add-item)
    - [Add Item to All Players](#add-item-to-all-players)
@@ -13,166 +14,174 @@ This document provides comprehensive information about the Myitemlibrary REST AP
    - [Get All Items](#get-all-items)
    - [Get Specific Item](#get-specific-item)
    - [Delete Item](#delete-item)
-4. [Error Handling](#error-handling)
-5. [Rate Limiting](#rate-limiting)
+5. [Item Fields](#item-fields)
+6. [Error Handling](#error-handling)
+7. [Rate Limiting and Size Limits](#rate-limiting-and-size-limits)
+8. [Examples](#examples)
 
 ## Authentication
 
-All API requests must include an API key in the `X-API-Key` header.
+Every request must include the API key in the `X-API-Key` header:
 
-Example:
 ```
 X-API-Key: your_api_key_here
 ```
 
+The key is in `plugins/MyItemLibrary/config.yml` (`c-api.c-api-key`). If it was empty, the plugin generated one when the API started. Requests without a key, with an empty key or with a wrong key get `401 Unauthorized`.
+
 ## Base URL
 
-The base URL for all API endpoints is:
-
 ```
-http://<your_server_ip>:<api_port>
+http://<host>:<port>
 ```
 
-Replace `<your_server_ip>` with your server's IP address or domain, and `<api_port>` with the port specified in your configuration (default is 1558).
+`<host>`/`<port>` come from `c-api-host` / `c-api-port` (default `127.0.0.1:1558`, so by default only the same machine can connect). See the [Configuration Guide](Configuration-guide#api-configuration).
+
+## Responses
+
+- Endpoints that return data respond with JSON (`Content-Type: application/json`).
+- Endpoints that change data respond with a **plain-text** message (`Content-Type: text/plain`), e.g. `Item added successfully`.
+- Errors respond with a plain-text message and an HTTP error code (see [Error Handling](#error-handling)).
 
 ## Endpoints
 
 ### Get Player Items
 
-Retrieves all items for a specific player.
+All items (claimed and unclaimed) of one player.
 
 - **URL**: `/items/{playerName}`
-- **Method**: GET
-- **URL Params**: 
-  - `playerName`: The name of the player
+- **Method**: `GET`
+- **URL Params**: `playerName`: a valid Minecraft name (`A-Z a-z 0-9 _`, 1–16 characters, optional Bedrock/Floodgate prefix `.` or `*`)
 
-**Response**:
+**Response** `200`:
 ```json
 [
   {
     "id": 1,
-    "itemName": "Diamond Sword",
-    "itemDisplay": "Excalibur",
+    "itemName": "&6Excalibur",
+    "itemDisplay": "DIAMOND_SWORD",
     "description": "A legendary sword",
     "player": "Steve",
     "enable": true,
     "command": "give <player> diamond_sword 1",
-    "used": 0
-  },
+    "used": 1
+  }
 ]
 ```
 
+`404` if the player has no items, `400` if the name is invalid.
+
 ### Add Item
 
-Adds a new item to a player's inventory.
+Adds an item to one player's library.
 
 - **URL**: `/add-item`
-- **Method**: POST
-- **Data Params**:
+- **Method**: `POST`
+- **Body** (JSON):
   ```json
   {
-    "item_name": "Golden Apple",
-    "item_display": "Healing Apple",
+    "item_name": "&6Healing Apple",
+    "item_display": "GOLDEN_APPLE",
     "description": "Restores health",
     "player": "Alex",
     "command": "give <player> golden_apple 1",
-    "used": 0
+    "used": 1
   }
   ```
 
-**Response**:
-```json
-{
-  "message": "Item added successfully"
-}
-```
+**Response** `200`: `Item added successfully`
 
 ### Add Item to All Players
 
-Adds an item to all players who have ever joined the server.
+Adds the item to every player that already has at least one item in the database.
 
 - **URL**: `/add-item-all`
-- **Method**: POST
-- **Data Params**: Same as [Add Item](#add-item)
+- **Method**: `POST`
+- **Body**: same as [Add Item](#add-item) without `player`
 
-**Response**:
-```json
-{
-  "message": "Item added for X players"
-}
-```
+**Response** `200`: `Item added for X players`
 
 ### Add Item to Online Players
 
-Adds an item to all currently online players.
+Adds the item to every player that is online right now.
 
 - **URL**: `/add-item-online`
-- **Method**: POST
-- **Data Params**: Same as [Add Item](#add-item)
+- **Method**: `POST`
+- **Body**: same as [Add Item](#add-item) without `player`
 
-**Response**:
-```json
-{
-  "message": "Item added for X online players"
-}
-```
+**Response** `200`: `Item added for X online players`
 
 ### Get All Items
 
-Retrieves all items in the database.
-
 - **URL**: `/items`
-- **Method**: GET
+- **Method**: `GET`
 
-**Response**: Array of items (same format as [Get Player Items](#get-player-items))
+**Response** `200`: array of items (same format as [Get Player Items](#get-player-items))
 
 ### Get Specific Item
 
-Retrieves details for a specific item.
-
 - **URL**: `/item/{itemId}`
-- **Method**: GET
-- **URL Params**:
-  - `itemId`: The ID of the item
+- **Method**: `GET`
+- **URL Params**: `itemId`: positive integer
 
-**Response**: Single item object
+**Response** `200`: a single item object. `404` if not found.
 
 ### Delete Item
 
-Deletes a specific item.
-
 - **URL**: `/item/{itemId}`
-- **Method**: DELETE
-- **URL Params**:
-  - `itemId`: The ID of the item to delete
+- **Method**: `DELETE`
+- **URL Params**: `itemId`: positive integer
 
-**Response**:
-```json
-{
-  "message": "Item deleted successfully"
-}
-```
+**Response** `200`: `Item deleted successfully`. `404` if not found.
+
+## Item Fields
+
+| JSON field (request) | Response field | Required | Description |
+|---|---|---|---|
+| `item_name` | `itemName` | yes | Name shown in the GUI. Supports `&` color codes. Max 255 characters. |
+| `item_display` | `itemDisplay` | yes | Item **material** shown in the GUI, e.g. `DIAMOND_SWORD`, `golden_apple`. Unknown materials are shown as a barrier. Max 255 characters. |
+| `description` | `description` | yes (may be empty) | Lore. Use `\n` for new lines. Supports `&` color codes. Max 4096 characters. |
+| `player` | `player` | `/add-item` only | Player name (see rules above). |
+| `command` | `command` | yes | Console command run when the player claims the item. `<player>` is replaced with the player's name. A leading `/` is optional. Max 4096 characters. |
+| `used` | `used` | yes | Integer ≥ 0, decreased by 1 when claimed. |
+| – | `id` | – | Database ID. |
+| – | `enable` | – | `true` = not claimed yet. Becomes `false` when claimed. |
+
+> `<` and `>` in text fields are escaped (stored as `|lt|` / `|gt|`), except the `<player>` placeholder.
 
 ## Error Handling
 
-The API uses standard HTTP response codes to indicate the success or failure of requests. In case of an error, a JSON response will be returned with an error message.
+| Code | Meaning |
+|---|---|
+| `400` | Bad Request: invalid JSON, missing/wrong field, invalid player name or ID. The body explains the problem, e.g. `Bad Request: Field 'command' is required and must be a string`. |
+| `401` | Unauthorized: missing, empty or wrong `X-API-Key`. |
+| `404` | Not Found: unknown path, item or player without items. |
+| `405` | Method Not Allowed: e.g. `GET /add-item`. |
+| `413` | Request Entity Too Large: body bigger than `max-request-size-bytes`. |
+| `429` | Too Many Requests: rate limit exceeded. |
+| `500` | Internal Server Error: e.g. database problem. Details are only written to the server console. |
+| `503` | Service Unavailable: the server could not provide the online player list in time (`/add-item-online`). |
 
-Example error response:
-```json
-{
-  "error": "Invalid API key"
-}
+## Rate Limiting and Size Limits
+
+- With `c-api-dos-protection.enabled: true` (default), each IP may send `max-requests-per-minute` requests (default 100) per `request-time-window-ms` (default 60 s). Further requests get `429`.
+- Request bodies larger than `max-request-size-bytes` (default 1 MB) are rejected with `413`, also when sent without `Content-Length` (chunked).
+
+See the [Configuration Guide](Configuration-guide#api-configuration).
+
+## Examples
+
+```bash
+KEY="your_api_key_here"
+
+# Give Steve 5 diamonds as a claimable reward
+curl -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"item_name":"&b5 Diamonds","item_display":"DIAMOND","description":"Thanks for your purchase!","player":"Steve","command":"give <player> diamond 5","used":1}' \
+  http://127.0.0.1:1558/add-item
+
+# List Steve's items
+curl -H "X-API-Key: $KEY" http://127.0.0.1:1558/items/Steve
+
+# Delete item 12
+curl -X DELETE -H "X-API-Key: $KEY" http://127.0.0.1:1558/item/12
 ```
-
-Common error codes:
-- 400: Bad Request
-- 401: Unauthorized (invalid API key)
-- 404: Not Found
-- 429: Too Many Requests (rate limit exceeded)
-- 500: Internal Server Error
-
-## Rate Limiting
-
-The API implements rate limiting to prevent abuse. By default, it allows 100 requests per minute per IP address. If you exceed this limit, you'll receive a 429 error.
-
-For the most up-to-date information on rate limits, please refer to the [Configuration Guide](Configuration-guide).
